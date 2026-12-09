@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHMIS Training Hub</title>
+<meta name="claude:search" content="An interactive WHMIS 2015 training website for Ontario hospitality staff, available in English and Spanish with a language toggle. Five core modules cover hazard pictograms, labels, safety data sheets and emergency response, followed by role modules for housekeeping, maintenance, kitchen and laundry. Each module ends in a short quiz and the site produces a completion record. Also known as a workplace hazardous materials course or chemical safety e-learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: fixed course sidebar + one reading column; signage-style headings, calm cool neutrals, signal orange for action, hazard red only for hazard. */
+:root{
+  --ink:#14213d; --muted:#4a5870; --paper:#f1f4f8; --card:#ffffff; --line:#d3dae6;
+  --accent:#d9480f; --accent-ink:#ffffff; --accent-soft:#fdeadf;
+  --ok:#1b7f4b; --ok-soft:#dff3e7; --bad:#b3122b; --bad-soft:#fbe3e7; --warn:#8a5a00; --warn-soft:#fff1cf;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --body:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#e8edf5; --muted:#a6b3c7; --paper:#0e1623; --card:#162131; --line:#2a3a50;
+    --accent:#ff8a4c; --accent-ink:#1a0d04; --accent-soft:#3a2214;
+    --ok:#5fd394; --ok-soft:#12301f; --bad:#ff7d8f; --bad-soft:#3a141b; --warn:#f2c35b; --warn-soft:#352a0c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#e8edf5; --muted:#a6b3c7; --paper:#0e1623; --card:#162131; --line:#2a3a50;
+  --accent:#ff8a4c; --accent-ink:#1a0d04; --accent-soft:#3a2214;
+  --ok:#5fd394; --ok-soft:#12301f; --bad:#ff7d8f; --bad-soft:#3a141b; --warn:#f2c35b; --warn-soft:#352a0c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;line-height:1.1;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);text-transform:uppercase}
+h2{font-size:1.9rem;text-transform:uppercase;margin-top:2.2rem}
+h3{font-size:1.35rem;margin-top:1.4rem}
+p{margin:.6rem 0;max-width:68ch}
+ul,ol{padding-left:1.25rem;margin:.5rem 0}
+li{margin:.3rem 0;max-width:70ch}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+.side{background:var(--ink);color:#e8edf5;padding:20px 14px;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto}
+:root[data-theme="dark"] .side,:root:not([data-theme="light"]) .side{--sidebg:#0a111b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .side{background:#0a111b}}
+:root[data-theme="dark"] .side{background:#0a111b}
+.brand{display:flex;gap:10px;align-items:center;padding:0 8px 16px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:12px;text-decoration:none;color:#fff}
+.brand b{font-family:var(--display);font-size:1.5rem;text-transform:uppercase;letter-spacing:.03em;line-height:1}
+.brand small{display:block;font-size:.78rem;opacity:.7;font-family:var(--body);letter-spacing:0;text-transform:none}
+.langsw{display:flex;margin:0 8px 6px;border:1.5px solid rgba(255,255,255,.4);border-radius:10px;overflow:hidden}
+.langsw[hidden]{display:none}
+.langsw button{flex:1;background:transparent;border:0;color:#fff;padding:7px 10px;font-weight:600;font-size:.92rem}
+.langsw button:hover{background:rgba(255,255,255,.1)}
+.langsw button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.langsw button:focus-visible{outline-offset:-3px}
+.navgroup{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:.88rem;opacity:.65;padding:14px 8px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:#e8edf5;text-decoration:none;font-weight:500;font-size:.98rem}
+.nav a:hover{background:rgba(255,255,255,.1)}
+.nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.nav .n{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:.8rem;flex:none;font-weight:600}
+.nav .done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.nav .done .n::before{content:"\2713"}
+.nav .done .n span{display:none}
+.sidefoot{padding:14px 8px 0;font-size:.82rem;opacity:.85;display:flex;flex-direction:column;gap:8px}
+.sidefoot button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;text-align:left}
+.main{padding:28px clamp(16px,4vw,56px) 64px;max-width:1000px;width:100%}
+.crumb{font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-size:.95rem;font-weight:600}
+.lede{font-size:1.2rem;color:var(--muted);max-width:60ch;margin-top:.8rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.callout{border-left:6px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout b:first-child{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-size:1.05rem}
+.pill{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--muted)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.pill.todo{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:hover{filter:brightness(1.06)}
+.tiles a{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;border-top:5px solid var(--accent)}
+.tiles a:hover{border-color:var(--accent)}
+.tiles h3{margin:0;font-size:1.3rem}
+.tiles p{margin:0;color:var(--muted);font-size:.95rem}
+.tiles .role{border-top-color:var(--ink)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.96rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;font-size:.95rem;background:var(--paper)}
+tr:last-child td{border-bottom:0}
+.picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.picbtn{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.85rem;font-weight:600;text-align:center;line-height:1.2}
+.picbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pic{display:block}
+.picdetail{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;margin-top:14px}
+.picdetail dl{margin:0}
+.picdetail dt{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-weight:600;margin-top:10px}
+.picdetail dd{margin:2px 0 0}
+.labelwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.lab{background:#fff;color:#111;border:3px solid #111;border-radius:6px;padding:14px;font-family:Arial,Helvetica,sans-serif;font-size:.9rem;line-height:1.35}
+.lab [data-part]{padding:6px 8px;border-radius:4px;border:2px dashed transparent;margin:4px 0}
+.lab [data-part].on{border-color:var(--accent);background:#fff1e8}
+.lab .name{font-size:1.25rem;font-weight:700}
+.lab .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lab .sig{font-size:1.35rem;font-weight:800;letter-spacing:.04em}
+.legend{display:flex;flex-direction:column;gap:8px}
+.legend button{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px}
+.legend button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.legend b{display:block}
+.legend span{color:var(--muted);font-size:.93rem}
+.wl{display:inline-block;background:#fff;color:#111;border:2px solid #111;border-radius:4px;padding:8px 12px;font-family:Arial,Helvetica,sans-serif;font-size:.9rem;line-height:1.35;margin-top:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--display);font-size:1.3rem;color:var(--accent);width:16px;flex:none}
+details[open] summary::before{content:"\2212"}
+details .body{padding:0 14px 12px 40px}
+details .body p:first-child{margin-top:0}
+.sdsnum{font-family:var(--display);font-size:1.2rem;color:var(--accent);min-width:2.2ch}
+.numrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:10px 0}
+.numrow button{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 0;font-weight:600}
+.numrow button:hover{border-color:var(--accent)}
+.drill{margin:10px 0}
+.drillq{font-weight:600}
+.fb{margin-top:6px;font-weight:500}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.ladder{display:grid;gap:8px;counter-reset:l}
+.ladder div{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.ladder div::before{counter-increment:l;content:counter(l);font-family:var(--display);font-size:1.5rem;color:var(--accent);width:1.3ch}
+.ladder div:nth-child(1){width:100%}.ladder div:nth-child(2){width:94%}.ladder div:nth-child(3){width:88%}.ladder div:nth-child(4){width:82%}.ladder div:nth-child(5){width:76%}
+.nevermix{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.nm{background:var(--bad-soft);border:1px solid var(--bad);border-radius:10px;padding:12px 14px}
+.nm .x{font-family:var(--display);font-weight:700;font-size:1.2rem;color:var(--bad)}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-of-type{border-top:0}
+.q fieldset{border:0;padding:0;margin:0}
+.q legend{font-weight:600;padding:0;margin-bottom:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--paper)}
+.opt input{margin-top:.4rem;accent-color:var(--accent)}
+.opt.right{background:var(--ok-soft)}
+.opt.wrong{background:var(--bad-soft)}
+.why{font-size:.95rem;color:var(--muted);margin:4px 0 0 28px}
+.result{font-family:var(--display);font-size:1.6rem;text-transform:uppercase;margin-top:12px}
+.result.ok{color:var(--ok)} .result.bad{color:var(--bad)}
+.field{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.field label{font-weight:600}
+.field input,.field textarea{font:inherit;padding:9px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:520px}
+textarea{min-height:170px;max-width:680px!important}
+.status{display:grid;gap:6px}
+.status div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+.mobilebar{display:none}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;height:auto;padding:12px}
+  .side .navgroup{display:none}
+  .nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+  .nav a{white-space:nowrap;flex:none}
+  .sidefoot{display:none}
+  .brand{border:0;margin:0;padding-bottom:8px}
+  .langsw{max-width:260px;margin-bottom:10px}
+  .g2,.g3,.labelwrap{grid-template-columns:1fr}
+  .picdetail{grid-template-columns:1fr}
+  .numrow{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Course navigation">
+    <a class="brand" href="#home">
+      <svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#e03131" stroke-width="9"/><rect x="45" y="26" width="10" height="30" rx="5" fill="#111"/><circle cx="50" cy="69" r="6" fill="#111"/></svg>
+      <span><b>WHMIS Hub</b><small id="brandsub">Hospitality staff training</small></span>
+    </a>
+    <div class="langsw" id="langsw" role="group" aria-label="Language / Idioma">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="es" lang="es" aria-pressed="false">Español</button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Modules"></nav>
+    <div class="sidefoot">
+      <span id="overall"></span>
+      <span id="sync" class="pill" style="align-self:flex-start">Checking sync…</span>
+      <button id="reset" type="button">Reset my progress</button>
+    </div>
+  </aside>
+  <main class="main" id="view" tabindex="-1"></main>
+</div>
+
+<script src="content-en.js"></script>
+<script src="content-es.js"></script>
+<script>
+"use strict";
+/* ---------- Language ---------- */
+var LKEY="whmis_hub_lang", LANG="en";
+try{var savedLang=localStorage.getItem(LKEY); if(savedLang&&window.CONTENT&&CONTENT[savedLang])LANG=savedLang;}catch(e){}
+function L(en,es){return LANG==="es"?es:en}
+var PIC,PICORDER=["flame","oxid","bomb","corr","gas","skull","excl","health","bio"],QUIZ,ROLES,SDS,DRILL,TILE,LAB,FIELDS;
+
+/* ---------- Pictograms (simplified drawings of the WHMIS symbols) ---------- */
+var DIAMOND='<polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#e03131" stroke-width="7"/>';
+var GLYPH={
+ flame:'<path d="M50 24C58 38 68 45 68 59C68 70 60 77 50 77C40 77 32 70 32 59C32 52 36 47 40 42C41 49 45 52 47 52C46 43 46 34 50 24Z" fill="#111"/>',
+ oxid:'<circle cx="50" cy="66" r="11" fill="none" stroke="#111" stroke-width="5"/><path d="M50 22C55 31 62 36 62 45C62 52 56 55 50 55C44 55 38 52 38 45C38 41 41 38 43 35C44 40 47 41 48 41C47 35 47 29 50 22Z" fill="#111"/><rect x="34" y="80" width="32" height="4" fill="#111"/>',
+ bomb:'<circle cx="44" cy="60" r="16" fill="#111"/><path d="M54 49L62 41" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M68 28V40M62 34H74M63 29L73 39M73 29L63 39" stroke="#111" stroke-width="3" stroke-linecap="round"/><circle cx="26" cy="38" r="3" fill="#111"/><circle cx="32" cy="28" r="2.5" fill="#111"/>',
+ corr:'<g fill="#111"><rect x="24" y="24" width="12" height="22" rx="2" transform="rotate(-30 30 35)"/><rect x="58" y="24" width="12" height="22" rx="2" transform="rotate(30 64 35)"/><circle cx="35" cy="56" r="3"/><circle cx="66" cy="56" r="3"/><circle cx="35" cy="64" r="3"/><circle cx="66" cy="64" r="3"/><path d="M24 76H46V70H54V76H76V82H24Z"/></g>',
+ gas:'<rect x="40" y="34" width="20" height="46" rx="9" fill="#111"/><rect x="45" y="24" width="10" height="12" fill="#111"/><rect x="42" y="22" width="16" height="4" fill="#111"/>',
+ skull:'<path d="M30 62L70 80M30 80L70 62" stroke="#111" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="44" r="17" fill="#111"/><rect x="42" y="52" width="16" height="12" fill="#111"/><circle cx="43" cy="44" r="4.5" fill="#fff"/><circle cx="57" cy="44" r="4.5" fill="#fff"/><rect x="45" y="56" width="3" height="8" fill="#fff"/><rect x="52" y="56" width="3" height="8" fill="#fff"/>',
+ excl:'<rect x="45" y="24" width="10" height="34" rx="5" fill="#111"/><circle cx="50" cy="71" r="6.5" fill="#111"/>',
+ health:'<circle cx="50" cy="28" r="8" fill="#111"/><path d="M33 80V50Q33 40 43 40H57Q67 40 67 50V80Z" fill="#111"/><polygon points="50,47 53,54 60,54.5 55,59.5 56.5,67 50,63 43.5,67 45,59.5 40,54.5 47,54" fill="#fff"/>',
+ bio:'<g fill="none" stroke="#111" stroke-width="4"><circle cx="50" cy="50" r="6"/><circle cx="50" cy="33" r="13"/><circle cx="35" cy="59" r="13"/><circle cx="65" cy="59" r="13"/></g>'
+};
+function pic(k,size){
+  size=size||64;
+  if(k==="bio") return '<svg class="pic" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="img" aria-label="'+PIC[k].name+'"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#111" stroke-width="5"/>'+GLYPH.bio+'</svg>';
+  return '<svg class="pic" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" role="img" aria-label="'+L("Pictogram: ","Pictograma: ")+PIC[k].name+'">'+DIAMOND+GLYPH[k]+'</svg>';
+}
+
+/* ---------- Modules / navigation (titles and groups come from the content files) ---------- */
+var MODS=[
+ {id:"basics",n:1,quiz:true},
+ {id:"pictograms",n:2,quiz:true},
+ {id:"labels",n:3,quiz:true},
+ {id:"sds",n:4,quiz:true},
+ {id:"handling",n:5,quiz:true},
+ {id:"housekeeping",n:"H",quiz:true,role:true},
+ {id:"maintenance",n:"M",quiz:true,role:true},
+ {id:"kitchen",n:"K",quiz:true,role:true},
+ {id:"laundry",n:"L",quiz:true,role:true},
+ {id:"workplace",n:"•"},
+ {id:"record",n:"•"},
+ {id:"admin",n:"•",admin:true}
+];
+function applyContent(){
+  var c=CONTENT[LANG];
+  PIC=c.PIC; QUIZ=c.QUIZ; ROLES=c.ROLES; SDS=c.SDS; DRILL=c.DRILL; TILE=c.TILE; LAB=c.LAB; FIELDS=c.FIELDS;
+  MODS.forEach(function(m){m.t=c.MODS[m.id].t; m.g=c.MODS[m.id].g;});
+}
+function enTitle(id){return CONTENT.en.MODS[id].t}   /* stored/synced values stay in English whatever the display language */
+applyContent();
+
+var KEY="whmis_hub_v1", WKEY="whmis_hub_site_v1";
+function load(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var progress=load(KEY), site=load(WKEY), mem={};
+var cloud={db:null,uid:null,admin:false,loaded:false,state:"connecting"}, lastSent="", syncTimer=null;
+function passed(id){return (mem[id]!==undefined?mem[id]:progress[id])>=0.8}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function renderNav(){
+  var g="",h="";
+  MODS.forEach(function(m){
+    if(m.admin&&!cloud.admin)return;
+    if(m.g!==g){g=m.g;h+='<div class="navgroup">'+g+'</div>';}
+    h+='<a href="#'+m.id+'" data-id="'+m.id+'" class="'+(m.quiz&&passed(m.id)?"done":"")+'"><span class="n"><span>'+m.n+'</span></span>'+m.t+'</a>';
+  });
+  document.getElementById("nav").innerHTML=h;
+  var done=MODS.filter(function(m){return m.quiz&&passed(m.id)}).length, tot=MODS.filter(function(m){return m.quiz}).length;
+  document.getElementById("overall").textContent=L(done+" of "+tot+" modules passed",done+" de "+tot+" módulos aprobados");
+  markNav();
+}
+function markNav(){
+  var cur=(location.hash||"#home").slice(1);
+  document.querySelectorAll("#nav a").forEach(function(a){
+    if(a.getAttribute("data-id")===cur)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+  });
+}
+function paintStatic(){
+  document.documentElement.lang=LANG;
+  document.title=L("WHMIS Training Hub","Centro de Capacitación WHMIS");
+  document.getElementById("side").setAttribute("aria-label",L("Course navigation","Navegación del curso"));
+  document.getElementById("nav").setAttribute("aria-label",L("Modules","Módulos"));
+  document.getElementById("brandsub").textContent=L("Hospitality staff training","Capacitación para personal de hospitalidad");
+  var r=document.getElementById("reset"); if(!r.getAttribute("data-armed"))r.textContent=resetLabel();
+  document.querySelectorAll("#langsw button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-lang")===LANG)});
+}
+function resetLabel(){return L("Reset my progress","Restablecer mi progreso")}
+
+/* ---------- Shared UI pieces ---------- */
+function head(crumb,title,lede){return '<div class="crumb">'+crumb+'</div><h1>'+title+'</h1>'+(lede?'<p class="lede">'+lede+'</p>':"");}
+function quizHTML(id){
+  var h='<h2>'+L('Check your knowledge','Compruebe lo aprendido')+'</h2><p>'+L('Answer all five questions. You need 4 of 5 to pass the module.','Responda las cinco preguntas. Necesita 4 de 5 para aprobar el módulo.')+'</p><form class="card" id="quiz-'+id+'" data-quiz="'+id+'" novalidate>';
+  QUIZ[id].forEach(function(q,i){
+    h+='<div class="q"><fieldset><legend>'+(i+1)+'. '+esc(q.q)+'</legend>';
+    q.o.forEach(function(o,j){
+      h+='<label class="opt"><input type="radio" name="'+id+'-'+i+'" value="'+j+'"><span>'+esc(o)+'</span></label>';
+    });
+    h+='<div class="why" id="why-'+id+'-'+i+'" hidden></div></fieldset></div>';
+  });
+  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" data-check="'+id+'">'+L('Check answers','Revisar respuestas')+'</button><button class="btn alt" type="button" data-retry="'+id+'" hidden>'+L('Try again','Intentar de nuevo')+'</button></div><div id="res-'+id+'" aria-live="polite"></div></form>';
+  var prev=progress[id];
+  if(prev!==undefined)h+='<p><span class="pill '+(prev>=.8?'ok':'todo')+'">'+L('Best score: '+Math.round(prev*5)+' of 5','Mejor puntaje: '+Math.round(prev*5)+' de 5')+'</span></p>';
+  return h;
+}
+function nextLink(id){
+  var i=MODS.findIndex(function(m){return m.id===id}); var n=MODS[i+1];
+  return n?'<p style="margin-top:20px"><a class="btn" style="text-decoration:none;display:inline-block" href="#'+n.id+'">'+L('Next: ','Siguiente: ')+n.t+'</a></p>':"";
+}
+function picRow(keys,size){return keys.map(function(k){return pic(k,size||40)}).join(" ");}
+function mod(n){return L("Module "+n,"Módulo "+n)}
+var TOOLS=function(){return L("Tools","Herramientas")};
+
+/* ---------- Views ---------- */
+var V={};
+V.home=function(){
+  var core=MODS.filter(function(m){return !m.role&&m.quiz}), roles=MODS.filter(function(m){return m.role});
+  function tile(m,cls){return '<a href="#'+m.id+'" class="'+cls+'"><span class="pill '+(passed(m.id)?"ok":"todo")+'" style="align-self:flex-start">'+(passed(m.id)?L("Passed","Aprobado"):L("To do","Pendiente"))+'</span><h3>'+(m.role?"":m.n+". ")+m.t+'</h3><p>'+TILE[m.id]+'</p></a>';}
+  var h=head(L("Workplace Hazardous Materials Information System","Sistema de Información sobre Materiales Peligrosos en el Lugar de Trabajo"),L("WHMIS training for hospitality teams","Capacitación WHMIS para equipos de hospitalidad"),L("Learn to read labels and safety data sheets, handle chemicals safely, and respond when something goes wrong. Start with the five core modules, then complete the module for your area.","Aprenda a leer etiquetas y hojas de datos de seguridad, a manejar productos químicos con seguridad y a responder cuando algo sale mal. Comience con los cinco módulos básicos y luego complete el módulo de su área."));
+  h+='<p><a class="btn" style="text-decoration:none;display:inline-block" href="#basics">'+L("Start training","Comenzar la capacitación")+'</a></p>';
+  h+='<div class="callout">'+L('<b>Ontario workplaces.</b> This course follows WHMIS 2015 as applied under the Occupational Health and Safety Act and Regulation 860. It is general education. Your employer must also train you on the products, procedures and emergency equipment at your own property.','<b>Lugares de trabajo en Ontario.</b> Este curso sigue el WHMIS 2015 tal como se aplica bajo la Ley de Salud y Seguridad Ocupacional (OHSA) y el Reglamento 860. Es una formación general. Su empleador también debe capacitarlo sobre los productos, los procedimientos y el equipo de emergencia de su propio establecimiento.')+'</div>';
+  h+='<h2>'+L("Core training","Capacitación básica")+'</h2><div class="grid g3 tiles">'+core.map(function(m){return tile(m,"")}).join("")+'</div>';
+  h+='<h2>'+L("Your area","Su área")+'</h2><p>'+L("Complete the module for each area you work in.","Complete el módulo de cada área en la que trabaje.")+'</p><div class="grid g2 tiles">'+roles.map(function(m){return tile(m,"role")}).join("")+'</div>';
+  h+='<h2>'+L("Quick reference","Referencia rápida")+'</h2><div class="grid g3"><div class="card"><h3 style="margin-top:0">'+L("Eye splash","Salpicadura en el ojo")+'</h3><p>'+L("Flush for at least 15 minutes and call for help.","Enjuague durante al menos 15 minutos y pida ayuda.")+'</p></div><div class="card"><h3 style="margin-top:0">'+L("Unknown spill","Derrame desconocido")+'</h3><p>'+L("Keep people away. Alert your supervisor. Find the SDS.","Aleje a las personas. Avise a su supervisor. Busque la SDS.")+'</p></div><div class="card"><h3 style="margin-top:0">'+L("Never mix","Nunca mezcle")+'</h3><p>'+L("Bleach with ammonia or acids. Any two cleaners.","Cloro con amoníaco o ácidos. Dos limpiadores cualesquiera.")+'</p></div></div>';
+  h+='<p class="foot">'+L("Progress is saved in this browser only. Use the completion record to copy your results and give them to your supervisor or HR.","El progreso se guarda solo en este navegador. Use la constancia de finalización para copiar sus resultados y entregarlos a su supervisor o a Recursos Humanos.")+'</p>';
+  return h;
+};
+
+V.basics=function(){
+  var h=head(mod(1),MODS[0].t,L('WHMIS is Canada\'s system for telling workers about hazardous products. In Ontario it is enforced by the Ministry of Labour under the Occupational Health and Safety Act.','WHMIS es el sistema de Canadá para informar a los trabajadores sobre los productos peligrosos. En Ontario lo hace cumplir el Ministerio de Trabajo bajo la Ley de Salud y Seguridad Ocupacional.'));
+  h+='<h2>'+L("Three parts","Tres partes")+'</h2><div class="grid g3"><div class="card"><h3 style="margin-top:0">'+L("Labels","Etiquetas")+'</h3><p>'+L("On the container. Warns you of the main hazards at a glance.","En el envase. Le advierte de los peligros principales de un vistazo.")+'</p></div><div class="card"><h3 style="margin-top:0">'+L("Safety data sheets","Hojas de datos de seguridad")+'</h3><p>'+L("Detailed information: hazards, PPE, first aid, spills, storage.","Información detallada: peligros, EPP, primeros auxilios, derrames y almacenamiento.")+'</p></div><div class="card"><h3 style="margin-top:0">'+L("Worker education","Educación del trabajador")+'</h3><p>'+L("Training on the hazards and on safe use in your workplace.","Capacitación sobre los peligros y sobre el uso seguro en su lugar de trabajo.")+'</p></div></div>';
+  h+='<h2>'+L("Your three rights","Sus tres derechos")+'</h2><div class="ladder" style="counter-reset:l"><div><span>'+L("<b>Know.</b> You have the right to know what hazards you work with.","<b>Saber.</b> Tiene derecho a saber con qué peligros trabaja.")+'</span></div><div><span>'+L("<b>Participate.</b> You can raise concerns, join the Joint Health and Safety Committee or ask questions.","<b>Participar.</b> Puede plantear inquietudes, unirse al Comité Mixto de Salud y Seguridad (JHSC) o hacer preguntas.")+'</span></div><div><span>'+L("<b>Refuse unsafe work.</b> You can refuse work you believe is dangerous, by following the process in your workplace and Ontario law.","<b>Rechazar trabajo inseguro.</b> Puede negarse a realizar un trabajo que considere peligroso, siguiendo el proceso de su lugar de trabajo y la ley de Ontario.")+'</span></div></div>';
+  h+='<h2>'+L("Who does what","Quién hace qué")+'</h2><div class="tablewrap"><table><thead><tr><th>'+L("Role","Función")+'</th><th>'+L("Responsibilities","Responsabilidades")+'</th></tr></thead><tbody>'
+    +'<tr><td>'+L("Supplier","Proveedor")+'</td><td>'+L("Classifies the product. Provides the supplier label and SDS.","Clasifica el producto. Proporciona la etiqueta del proveedor y la SDS.")+'</td></tr>'
+    +'<tr><td>'+L("Employer","Empleador")+'</td><td>'+L("Keeps labels readable. Keeps SDSs available. Provides education and training. Keeps training records.","Mantiene las etiquetas legibles. Mantiene las SDS disponibles. Brinda educación y capacitación. Conserva los registros de capacitación.")+'</td></tr>'
+    +'<tr><td>'+L("Supervisor","Supervisor")+'</td><td>'+L("Tells workers about hazards, ensures safe procedures, and acts when problems are reported.","Informa a los trabajadores sobre los peligros, asegura que se sigan procedimientos seguros y actúa cuando se reportan problemas.")+'</td></tr>'
+    +'<tr><td>'+L("Worker","Trabajador")+'</td><td>'+L("Takes the training. Follows safe procedures. Uses PPE. Reports hazards and spills.","Toma la capacitación. Sigue los procedimientos seguros. Usa el EPP. Reporta peligros y derrames.")+'</td></tr></tbody></table></div>';
+  h+='<div class="callout">'+L("<b>Why it matters.</b> A label you ignore or an SDS you cannot find does not protect you. WHMIS works only when you read, ask, and report.","<b>Por qué importa.</b> Una etiqueta que ignora o una SDS que no puede encontrar no lo protege. WHMIS funciona solo cuando usted lee, pregunta y reporta.")+'</div>';
+  return h+quizHTML("basics")+nextLink("basics");
+};
+
+V.pictograms=function(){
+  var h=head(mod(2),MODS[1].t,L("Pictograms are the red-bordered diamonds on a label. Each one stands for a type of hazard. Select a symbol to see what it means and where you will find it at work.","Los pictogramas son los rombos con borde rojo de una etiqueta. Cada uno representa un tipo de peligro. Seleccione un símbolo para ver qué significa y dónde lo encontrará en el trabajo."));
+  h+='<div class="picgrid" id="picgrid">'+PICORDER.map(function(k,i){return '<button type="button" class="picbtn" data-pic="'+k+'" aria-pressed="'+(i===0)+'">'+pic(k,64)+'<span>'+PIC[k].name+'</span></button>'}).join("")+'</div><div class="card picdetail" id="picdetail"></div>';
+  h+='<div class="callout">'+L("<b>Environment symbol.</b> You may see a dead-tree-and-fish symbol on a label. WHMIS does not require it, but it still means the product is harmful to the environment. Follow the disposal instructions.","<b>Símbolo del medio ambiente.</b> Puede ver en una etiqueta un símbolo de árbol muerto y pez. WHMIS no lo exige, pero aun así significa que el producto es dañino para el medio ambiente. Siga las instrucciones de eliminación.")+'</div>';
+  h+='<h2>'+L("Signal words","Palabras de advertencia")+'</h2><div class="grid g2"><div class="card"><h3 style="margin-top:0">'+L("DANGER","PELIGRO (DANGER)")+'</h3><p>'+L("More severe hazards.","Peligros más graves. En la etiqueta aparece como DANGER.")+'</p></div><div class="card"><h3 style="margin-top:0">'+L("WARNING","ADVERTENCIA (WARNING)")+'</h3><p>'+L("Less severe hazards.","Peligros menos graves. En la etiqueta aparece como WARNING.")+'</p></div></div>';
+  h+='<h2>'+L("Hazard groups","Grupos de peligros")+'</h2><p>'+L("<b>Physical hazards</b> include fire, explosion, gases under pressure, and corrosion to metal. <b>Health hazards</b> include irritation, burns, toxicity, allergic reactions, cancer, and effects on reproduction or organs. A single product can carry more than one pictogram.","<b>Los peligros físicos</b> incluyen incendio, explosión, gases a presión y corrosión de metales. <b>Los peligros para la salud</b> incluyen irritación, quemaduras, toxicidad, reacciones alérgicas, cáncer y efectos en la reproducción o en los órganos. Un mismo producto puede llevar más de un pictograma.")+'</p>';
+  return h+quizHTML("pictograms")+nextLink("pictograms");
+};
+var curPic="flame", curLab="id";
+function showPic(k){
+  curPic=k;
+  var p=PIC[k];
+  document.getElementById("picdetail").innerHTML=pic(k,120)+'<dl><dt>'+L("Symbol","Símbolo")+'</dt><dd><b>'+p.name+'</b></dd><dt>'+L("What it means","Qué significa")+'</dt><dd>'+p.means+'</dd><dt>'+L("Hazard classes","Clases de peligro")+'</dt><dd>'+p.classes+'</dd><dt>'+L("Where you may see it","Dónde puede verlo")+'</dt><dd>'+p.ex+'</dd><dt>'+L("What to do","Qué hacer")+'</dt><dd>'+p.do+'</dd></dl>';
+  document.querySelectorAll(".picbtn").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-pic")===k)});
+}
+
+V.labels=function(){
+  var h=head(mod(3),MODS[2].t,L("The label is the first thing you see. Read it before you use a product, and read it again when something changes.","La etiqueta es lo primero que usted ve. Léala antes de usar un producto y vuelva a leerla cuando algo cambie."));
+  h+='<h2>'+L("Supplier label","Etiqueta del proveedor")+'</h2><p>'+L("This is a made-up product for training. Select a part of the legend to highlight it.","Este es un producto inventado para la capacitación. Seleccione una parte de la leyenda para resaltarla. Las etiquetas reales en Canadá están en inglés y en francés, por eso la muestra se deja en inglés; abajo encontrará su traducción.")+'</p><div class="labelwrap"><div class="lab" id="lab" lang="en"><div data-part="id" class="name">SPARKLE-ROOM BOWL ACID CLEANER</div><div data-part="pic" class="row">'+pic("corr",56)+pic("excl",56)+'</div><div data-part="sig" class="sig">DANGER</div><div data-part="haz"><b>Causes severe skin burns and eye damage.</b> May be corrosive to metals. Harmful if swallowed.</div><div data-part="pre"><b>Wear protective gloves, eye protection and face protection.</b> IF IN EYES: Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing. Immediately call a poison centre or doctor.</div><div data-part="sup">Made by Example Cleaning Products Ltd., Anytown, ON. Tel. 555-0100</div><div data-part="sds">See the safety data sheet for more information.</div></div><div class="legend" id="legend">'+LAB.map(function(l,i){return '<button type="button" data-lab="'+l[0]+'" aria-pressed="'+(i===0)+'"><b>'+l[1]+'</b><span>'+l[2]+'</span></button>'}).join("")+'</div></div>';
+  if(LANG==="es")h+='<details><summary>Ver la traducción de la etiqueta al español</summary><div class="body"><p><b>SPARKLE-ROOM BOWL ACID CLEANER</b> (limpiador ácido para inodoros)</p><p><b>PELIGRO</b></p><p><b>Causa quemaduras graves en la piel y lesiones oculares graves.</b> Puede ser corrosivo para los metales. Nocivo en caso de ingestión.</p><p><b>Use guantes de protección, protección para los ojos y protección para la cara.</b> EN CASO DE CONTACTO CON LOS OJOS: Enjuague con cuidado con agua durante varios minutos. Quite los lentes de contacto, si los lleva y es fácil hacerlo. Continúe enjuagando. Llame de inmediato a un centro de toxicología o a un médico.</p><p>Fabricado por Example Cleaning Products Ltd., Anytown, ON. Tel. 555-0100</p><p>Consulte la hoja de datos de seguridad para obtener más información.</p></div></details>';
+  h+='<h2>'+L("Workplace label","Etiqueta del lugar de trabajo")+'</h2><p>'+L("If you move product into another container and will not use it right away, that container needs a workplace label. A workplace label shows:","Si traslada un producto a otro envase y no lo va a usar de inmediato, ese envase necesita una etiqueta del lugar de trabajo. Esta etiqueta muestra:")+'</p><ul><li>'+L("the product identifier (match the name on the SDS)","el identificador del producto (igual al nombre de la SDS)")+'</li><li>'+L("safe handling information (PPE, dilution, precautions)","información de manejo seguro (EPP, dilución, precauciones)")+'</li><li>'+L("that an SDS is available, and where","que hay una SDS disponible y dónde está")+'</li></ul><div class="wl">'+L("<b>BOWL CLEANER, diluted 1:10</b><br>Wear gloves and splash goggles. Do not mix with bleach.<br>SDS: housekeeping binder, supply room","<b>BOWL CLEANER, diluido 1:10</b><br>Use guantes y gafas contra salpicaduras. No mezclar con cloro.<br>SDS: carpeta de housekeeping, bodega de suministros")+'</div>';
+  h+='<div class="callout bad">'+L("<b>Do not.</b> Reuse a food or drink container for chemicals. Use a container with a damaged or missing label. Write a nickname on the bottle instead of the product name.","<b>No haga esto.</b> No reutilice un envase de comida o bebida para productos químicos. No use un envase con la etiqueta dañada o ausente. No escriba un apodo en la botella en lugar del nombre del producto.")+'</div>';
+  h+='<p>'+L('Check your employer\'s procedure for decanting. Some quick jobs where you pour a product and use it right away within the same shift may not need a workplace label, but never rely on memory if anyone else could pick up the container.','Consulte el procedimiento de su empleador para trasvasar productos. Algunas tareas rápidas en las que vierte un producto y lo usa de inmediato dentro del mismo turno pueden no requerir una etiqueta del lugar de trabajo, pero nunca confíe en la memoria si otra persona pudiera tomar el envase.')+'</p>';
+  return h+quizHTML("labels")+nextLink("labels");
+};
+function showLab(k){
+  curLab=k;
+  document.querySelectorAll("#lab [data-part]").forEach(function(e){e.classList.toggle("on",e.getAttribute("data-part")===k)});
+  document.querySelectorAll("#legend button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-lab")===k)});
+}
+
+V.sds=function(){
+  var h=head(mod(4),MODS[3].t,L("The SDS is the full story on a product. Every hazardous product at work must have one that you can reach quickly, without asking for permission.","La SDS cuenta toda la historia de un producto. Todo producto peligroso en el trabajo debe tener una a la que usted pueda llegar rápidamente, sin pedir permiso."));
+  h+='<div class="callout ok">'+L("<b>Where is it?</b> Your employer must keep SDSs accessible. See the My workplace page to record where yours are kept (binder, tablet, or app).","<b>¿Dónde está?</b> Su empleador debe mantener las SDS accesibles. Vaya a la página Mi lugar de trabajo para anotar dónde se guardan las suyas (carpeta, tableta o aplicación).")+'</div>';
+  h+='<h2>'+L("The 16 sections","Las 16 secciones")+'</h2>'+SDS.map(function(s,i){return '<details><summary><span class="sdsnum">'+(i+1)+'</span>'+s[0]+'</summary><div class="body"><p>'+s[1]+'</p><p><b>'+L("Use it when:","Úsela cuando:")+'</b> '+s[2]+'</p></div></details>'}).join("");
+  h+='<h2>'+L("Find it fast","Encuéntrelo rápido")+'</h2><p>'+L("For each question, pick the section number that has the answer.","En cada pregunta, elija el número de sección que contiene la respuesta.")+'</p><div id="drill">'+DRILL.map(function(d,i){return '<div class="drill card" data-d="'+i+'"><div class="drillq">'+(i+1)+'. '+d[0]+'</div><div class="numrow">'+SDS.map(function(s,j){return '<button type="button" data-d="'+i+'" data-s="'+(j+1)+'" aria-label="'+L("Section ","Sección ")+(j+1)+', '+s[0]+'">'+(j+1)+'</button>'}).join("")+'</div><div class="fb" id="fb'+i+'" aria-live="polite"></div></div>'}).join("")+'</div>';
+  return h+quizHTML("sds")+nextLink("sds");
+};
+
+V.handling=function(){
+  var h=head(mod(5),MODS[4].t,L("Preventing exposure is better than treating it. Know your controls, wear your PPE, and know what to do before something goes wrong.","Prevenir la exposición es mejor que tratarla. Conozca sus controles, use su EPP y sepa qué hacer antes de que algo salga mal."));
+  h+='<h2>'+L("Hierarchy of controls","Jerarquía de controles")+'</h2><p>'+L("Work from the top down. The first level is the most effective.","Trabaje de arriba hacia abajo. El primer nivel es el más eficaz.")+'</p><div class="ladder">'
+    +'<div><span>'+L("<b>Eliminate</b> the hazard (do you need the product at all?)","<b>Eliminar</b> el peligro (¿realmente necesita el producto?)")+'</span></div>'
+    +'<div><span>'+L("<b>Substitute</b> a safer product (less hazardous cleaner)","<b>Sustituir</b> por un producto más seguro (limpiador menos peligroso)")+'</span></div>'
+    +'<div><span>'+L("<b>Engineering controls</b> (dispensers, ventilation, closed systems)","<b>Controles de ingeniería</b> (dosificadores, ventilación, sistemas cerrados)")+'</span></div>'
+    +'<div><span>'+L("<b>Administrative controls</b> (procedures, training, scheduling, signs)","<b>Controles administrativos</b> (procedimientos, capacitación, horarios, letreros)")+'</span></div>'
+    +'<div><span>'+L("<b>PPE</b> (gloves, goggles, aprons, respirators) as the last line","<b>EPP</b> (guantes, gafas, delantales, respiradores) como última línea de defensa")+'</span></div></div>';
+  h+='<h2>'+L("Never mix","Nunca mezcle")+'</h2><div class="nevermix">'
+    +'<div class="nm"><div class="x">'+L("Bleach + ammonia","Cloro + amoníaco")+'</div>'+L("Chloramine vapours. Irritates eyes and lungs.","Vapores de cloramina. Irritan los ojos y los pulmones.")+'</div>'
+    +'<div class="nm"><div class="x">'+L("Bleach + acid","Cloro + ácido")+'</div>'+L("Chlorine gas. Includes toilet bowl cleaner, descalers and sour.","Gas cloro. Incluye limpiador de inodoros, descalcificadores y neutralizador (sour).")+'</div>'
+    +'<div class="nm"><div class="x">'+L("Oxidizer + fuel or oil","Oxidante + combustible o aceite")+'</div>'+L("Fire. Includes pool shock near fuels and oily rags.","Incendio. Incluye cloro de choque para piscinas cerca de combustibles y trapos con aceite.")+'</div>'
+    +'<div class="nm"><div class="x">'+L("Any two drain cleaners","Dos destapacaños cualesquiera")+'</div>'+L("Heat, splashing and toxic fumes.","Calor, salpicaduras y vapores tóxicos.")+'</div></div>';
+  h+='<h2>'+L("First aid before help arrives","Primeros auxilios antes de que llegue ayuda")+'</h2><div class="tablewrap"><table><thead><tr><th>'+L("Exposure","Exposición")+'</th><th>'+L("First steps","Primeros pasos")+'</th></tr></thead><tbody>'
+    +'<tr><td>'+L("Eyes","Ojos")+'</td><td>'+L("Go to the eyewash. Hold eyelids open and flush for at least 15 minutes. Remove contact lenses if easy. Get medical help.","Vaya al lavaojos. Mantenga los párpados abiertos y enjuague durante al menos 15 minutos. Quite los lentes de contacto si es fácil. Busque atención médica.")+'</td></tr>'
+    +'<tr><td>'+L("Skin","Piel")+'</td><td>'+L("Remove contaminated clothing and jewellery. Rinse with water for at least 15 minutes. Report it.","Quítese la ropa y las joyas contaminadas. Enjuague con agua durante al menos 15 minutos. Repórtelo.")+'</td></tr>'
+    +'<tr><td>'+L("Breathing","Respiración")+'</td><td>'+L("Move to fresh air. Do not enter an area with gas or vapour to rescue someone. Call for help. Call 911 if breathing is difficult.","Salga al aire fresco. No entre a un área con gas o vapor para rescatar a alguien. Pida ayuda. Llame al 911 si respirar es difícil.")+'</td></tr>'
+    +'<tr><td>'+L("Swallowed","Ingestión")+'</td><td>'+L("Rinse the mouth. Do not make the person vomit unless the SDS says so. Call 911 or the Ontario Poison Centre at 1-800-268-9017.","Enjuague la boca. No provoque el vómito a la persona, a menos que la SDS lo indique. Llame al 911 o al Centro de Toxicología de Ontario (Ontario Poison Centre) al 1-800-268-9017.")+'</td></tr></tbody></table></div><p>'+L("Always check SDS section 4 for the specific product and take the SDS with the person to medical care.","Revise siempre la sección 4 de la SDS del producto específico y lleve la SDS con la persona a la atención médica.")+'</p>';
+  h+='<h2>'+L("Spills","Derrames")+'</h2><ol>'
+    +'<li>'+L("<b>Stop.</b> Keep people away from the area.","<b>Deténgase.</b> Mantenga a las personas lejos del área.")+'</li>'
+    +'<li>'+L("<b>Alert</b> your supervisor and co-workers.","<b>Avise</b> a su supervisor y a sus compañeros.")+'</li>'
+    +'<li>'+L("<b>Identify</b> the product. Read the label and SDS section 6.","<b>Identifique</b> el producto. Lea la etiqueta y la sección 6 de la SDS.")+'</li>'
+    +'<li>'+L("<b>Clean up</b> only if you are trained, have the right PPE and the right spill kit.","<b>Limpie</b> solo si está capacitado y tiene el EPP y el kit para derrames adecuados.")+'</li>'
+    +'<li>'+L("<b>Report</b> the incident, even if it is small.","<b>Reporte</b> el incidente, aunque sea pequeño.")+'</li></ol>';
+  h+='<div class="callout">'+L("<b>Respirators.</b> A respirator is not a substitute for ventilation. Use one only if you are trained, fit-tested and given the right cartridge for the product.","<b>Respiradores.</b> Un respirador no sustituye la ventilación. Úselo solo si está capacitado, le hicieron la prueba de ajuste y le dieron el cartucho correcto para el producto.")+'</div>';
+  return h+quizHTML("handling")+nextLink("handling");
+};
+
+V.role=function(id){
+  var r=ROLES[id];
+  var h=head(L("Your area","Su área"),r.title,r.intro);
+  h+='<h2>'+L("Products you will meet","Productos que encontrará")+'</h2><div class="tablewrap"><table><thead><tr><th>'+L("Product","Producto")+'</th><th>'+L("Main hazard","Peligro principal")+'</th><th>'+L("Symbols","Símbolos")+'</th><th>'+L("Do this","Qué hacer")+'</th></tr></thead><tbody>'+r.products.map(function(p){return '<tr><td><b>'+p[0]+'</b></td><td>'+p[1]+'</td><td style="white-space:nowrap">'+picRow(p[2],38)+'</td><td>'+p[3]+'</td></tr>'}).join("")+'</tbody></table></div><p style="color:var(--muted);font-size:.92rem">'+L("Examples only. Your products may differ. Always check your own labels and SDSs.","Solo son ejemplos. Sus productos pueden ser distintos. Revise siempre sus propias etiquetas y SDS.")+'</p>';
+  h+='<h2>'+L("Safe-work rules","Reglas de trabajo seguro")+'</h2><ol>'+r.rules.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ol>';
+  h+='<h2>'+L("Never mix or store together","Nunca mezcle ni almacene juntos")+'</h2><div class="nevermix">'+r.never.map(function(n){return '<div class="nm"><div class="x">'+n[0]+'</div>'+n[1]+'</div>'}).join("")+'</div>';
+  h+='<h2>'+L("What would you do?","¿Qué haría usted?")+'</h2>'+r.scen.map(function(s){return '<details><summary>'+s[0]+'</summary><div class="body"><p>'+s[1]+'</p></div></details>'}).join("");
+  h+='<div id="mysite"></div>';
+  return h+quizHTML(id)+nextLink(id);
+};
+
+V.workplace=function(){
+  var h=head(TOOLS(),CONTENT[LANG].MODS.workplace.t,L("WHMIS training must cover your own workplace too. Fill in these details with your supervisor. They are saved in this browser and appear at the bottom of each area module.","La capacitación WHMIS también debe cubrir su propio lugar de trabajo. Complete estos datos con su supervisor. Se guardan en este navegador y aparecen al final de cada módulo de área."));
+  FIELDS.forEach(function(f){h+='<div class="field"><label for="f-'+f[0]+'">'+f[1]+'</label><input id="f-'+f[0]+'" data-f="'+f[0]+'" type="text" value="'+esc(site[f[0]]||"")+'"></div>';});
+  h+='<p class="foot">'+L("Nothing here is sent anywhere. Clearing your browser data removes it.","Nada de esto se envía a ningún lado. Si borra los datos de su navegador, se eliminan.")+'</p>';
+  return h;
+};
+function siteBox(){
+  var el=document.getElementById("mysite"); if(!el)return;
+  var any=FIELDS.some(function(f){return site[f[0]]});
+  if(!any){el.innerHTML='<div class="callout">'+L('<b>Your property.</b> Add the eyewash, SDS and spill kit locations on the <a href="#workplace">My workplace</a> page so they show here.','<b>Su establecimiento.</b> Agregue las ubicaciones del lavaojos, las SDS y el kit para derrames en la página <a href="#workplace">Mi lugar de trabajo</a> para que aparezcan aquí.')+'</div>';return;}
+  el.innerHTML='<h2>'+L("At ","En ")+esc(site.prop||L("your property","su establecimiento"))+'</h2><div class="card"><ul>'+FIELDS.filter(function(f){return f[0]!=="prop"&&site[f[0]]}).map(function(f){return '<li><b>'+f[1]+':</b> '+esc(site[f[0]])+'</li>'}).join("")+'</ul></div>';
+}
+
+V.record=function(){
+  var core=MODS.filter(function(m){return m.quiz&&!m.role}), roles=MODS.filter(function(m){return m.role});
+  var coreOk=core.every(function(m){return passed(m.id)}), roleOk=roles.filter(function(m){return passed(m.id)});
+  var h=head(TOOLS(),CONTENT[LANG].MODS.record.t,L("Pass all five core modules and at least one area module, then generate a record to give to your supervisor or HR.","Apruebe los cinco módulos básicos y al menos un módulo de área; luego genere una constancia para entregarla a su supervisor o a Recursos Humanos."));
+  h+='<div class="status">'+core.concat(roles).map(function(m){var sc=Math.round((mem[m.id]!==undefined?mem[m.id]:progress[m.id])*5);return '<div><span>'+m.t+'</span><span class="pill '+(passed(m.id)?"ok":"todo")+'">'+(passed(m.id)?L("Passed "+sc+"/5","Aprobado "+sc+"/5"):L("Not yet","Aún no"))+'</span></div>'}).join("")+'</div>';
+  var ok=coreOk&&roleOk.length>0;
+  h+='<div class="field" style="margin-top:20px"><label for="pname">'+L("Your name","Su nombre")+'</label><input id="pname" type="text" autocomplete="name" value="'+esc(site.name||"")+'"></div>';
+  h+='<button class="btn" type="button" id="gen"'+(ok?"":" disabled")+'>'+L("Generate record","Generar constancia")+'</button>'+(ok?"":' <span class="pill todo">'+L("Complete the modules above first","Complete primero los módulos anteriores")+'</span>');
+  h+='<div class="field"><label for="rec">'+L("Record","Constancia")+'</label><textarea id="rec" readonly aria-live="polite" placeholder="'+L("Your record appears here.","Su constancia aparecerá aquí.")+'"></textarea></div><button class="btn alt" type="button" id="copy">'+L("Copy record","Copiar constancia")+'</button> <span id="copied" aria-live="polite"></span>';
+  h+='<p id="syncnote" class="callout"></p>';
+  h+='<p class="foot">'+L("This is a self-study record kept in your browser. Employers must keep their own training records. Ask your supervisor how to file it. It does not replace workplace-specific training.","Esta es una constancia de autoestudio guardada en su navegador. Los empleadores deben llevar sus propios registros de capacitación. Pregunte a su supervisor cómo archivarla. No sustituye la capacitación específica del lugar de trabajo.")+'</p>';
+  return h;
+};
+
+V.admin=function(){
+  var h=head(TOOLS(),CONTENT[LANG].MODS.admin.t,L("Training completions saved by employees who opened this page while signed in.","Constancias de capacitación guardadas por empleados que abrieron esta página con la sesión iniciada."));
+  if(!cloud.admin)return h+'<div class="callout bad">'+L("<b>Administrators only.</b> You need editor access to this page to see everyone's records.","<b>Solo administradores.</b> Necesita acceso de editor a esta página para ver los registros de todos.")+'</div>';
+  h+='<p><button class="btn" type="button" id="admrefresh">'+L("Refresh","Actualizar")+'</button> <button class="btn alt" type="button" id="admcopy">'+L("Copy as CSV","Copiar como CSV")+'</button> <span id="admmsg" aria-live="polite"></span></p><div id="adm"><p>'+L("Loading…","Cargando…")+'</p></div><textarea id="admcsv" readonly hidden></textarea>';
+  return h;
+};
+var admRows=[], CORE5=["basics","pictograms","labels","sds","handling"];
+function coreCount(r){var sc=r.scores||{};return CORE5.filter(function(k){return sc[k]>=4}).length;}
+function areaLabel(a){var f=MODS.filter(function(m){return enTitle(m.id)===a})[0];return f?f.t:a}   /* stored areas are English titles */
+function loadAdmin(){
+  var box=document.getElementById("adm"); if(!box||!cloud.db)return;
+  box.innerHTML="<p>"+L("Loading…","Cargando…")+"</p>";
+  var done=false, timer=setTimeout(function(){if(!done){done=true;box.innerHTML='<p class="fb bad">'+L("Loading took too long. Press Refresh to try again.","La carga tardó demasiado. Presione Actualizar para intentarlo de nuevo.")+'</p>';}},10000);
+  cloud.db.collection("completions").get().then(function(snap){
+    if(done)return; done=true; clearTimeout(timer);
+    admRows=snap.docs.map(function(d){return d.data()||{}}).sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""))});
+    var complete=admRows.filter(function(r){return r.completedAt}).length;
+    var h='<div class="status" style="margin-bottom:14px"><div><span>'+L("People with a record","Personas con registro")+'</span><b>'+admRows.length+'</b></div><div><span>'+L("Fully completed","Completaron todo")+'</span><b>'+complete+'</b></div></div>';
+    if(!admRows.length){box.innerHTML=h+"<p>"+L("No records yet.","Aún no hay registros.")+"</p>";return;}
+    h+='<div class="tablewrap"><table><thead><tr><th>'+L("Name","Nombre")+'</th><th>'+L("Property","Establecimiento")+'</th><th>'+L("Core modules","Módulos básicos")+'</th><th>'+L("Areas passed","Áreas aprobadas")+'</th><th>'+L("Status","Estado")+'</th><th>'+L("Last updated","Última actualización")+'</th></tr></thead><tbody>';
+    admRows.forEach(function(r){
+      h+='<tr><td>'+esc(r.name||L("(no name)","(sin nombre)"))+'</td><td>'+esc(r.property||"")+'</td><td>'+L(coreCount(r)+' of 5',coreCount(r)+' de 5')+'</td><td>'+esc((r.areas||[]).map(areaLabel).join(", ")||L("None","Ninguna"))+'</td><td><span class="pill '+(r.completedAt?"ok":"todo")+'">'+(r.completedAt?L("Complete","Completo"):L("In progress","En curso"))+'</span></td><td>'+esc(String(r.updatedAt||"").slice(0,10))+'</td></tr>';
+    });
+    box.innerHTML=h+"</tbody></table></div>";
+  }).catch(function(){if(done)return;done=true;clearTimeout(timer);box.innerHTML='<p class="fb bad">'+L("Could not load records. Press Refresh.","No se pudieron cargar los registros. Presione Actualizar.")+'</p>';});
+}
+function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function copyCsv(){
+  /* CSV is always English so exports from either language line up in one sheet */
+  var rows=[["Name","Property","Core modules passed","Areas passed","Completed","Last updated"]];
+  admRows.forEach(function(r){rows.push([r.name,r.property,coreCount(r),(r.areas||[]).join("; "),r.completedAt||"",r.updatedAt||""])});
+  var ta=document.getElementById("admcsv"), msg=document.getElementById("admmsg");
+  var sel=L("Select the text below and copy it.","Seleccione el texto de abajo y cópielo.");
+  ta.value=rows.map(function(r){return r.map(csvCell).join(",")}).join("\n"); ta.hidden=false; ta.select();
+  try{navigator.clipboard.writeText(ta.value).then(function(){msg.textContent=L("Copied. Paste into a Google Sheet.","Copiado. Péguelo en una hoja de Google Sheets.")},function(){msg.textContent=sel})}catch(e){msg.textContent=sel}
+}
+
+/* ---------- Shared database sync ---------- */
+function paintSync(){
+  var t={on:["ok",L("Saved to training database","Guardado en la base de datos de capacitación")],off:["todo",L("Saved on this device only","Guardado solo en este dispositivo")],error:["todo",L("Could not reach database","No se pudo conectar con la base de datos")],connecting:["",L("Connecting…","Conectando…")]}[cloud.state]||["",""];
+  var el=document.getElementById("sync"); if(el){el.className="pill "+t[0];el.textContent=t[1];}
+  var n=document.getElementById("syncnote");
+  if(n){
+    n.className="callout"+(cloud.state==="on"?" ok":"");
+    n.innerHTML=cloud.state==="on"
+      ?L('<b>Synced.</b> Your name, property and module scores are saved to the training database and are visible to training administrators. Your progress follows you to other devices when you sign in.','<b>Sincronizado.</b> Su nombre, el establecimiento y los puntajes de los módulos se guardan en la base de datos de capacitación y son visibles para los administradores de la capacitación. Su progreso lo acompaña a otros dispositivos cuando inicia sesión.')
+      :L('<b>Not synced.</b> You are not signed in to the shared database, so your results stay on this device. Ask your supervisor to invite you to this page, then reopen it. You can still copy your record below.','<b>Sin sincronizar.</b> No ha iniciado sesión en la base de datos compartida, por lo que sus resultados permanecen en este dispositivo. Pida a su supervisor que lo invite a esta página y vuelva a abrirla. Aun así, puede copiar su constancia abajo.');
+  }
+}
+function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,800);}
+function syncNow(){
+  if(!cloud.db||!cloud.loaded)return;
+  var scores={}; MODS.forEach(function(m){if(m.quiz&&progress[m.id]!==undefined)scores[m.id]=Math.round(progress[m.id]*5)});
+  var coreOk=MODS.filter(function(m){return m.quiz&&!m.role}).every(function(m){return passed(m.id)});
+  var areas=MODS.filter(function(m){return m.role&&passed(m.id)}).map(function(m){return enTitle(m.id)});
+  var finished=coreOk&&areas.length>0;
+  if(finished&&!site.completedAt){site.completedAt=new Date().toISOString();save(WKEY,site);}
+  var payload={name:(site.name||"").trim(),property:(site.prop||"").trim(),scores:scores,areas:areas,updatedAt:new Date().toISOString()};
+  if(finished&&site.completedAt)payload.completedAt=site.completedAt;
+  var key=JSON.stringify([payload.name,payload.property,scores,payload.completedAt||""]);
+  if(key===lastSent)return;
+  cloud.db.doc("completions/"+cloud.uid).set(payload).then(function(){lastSent=key;cloud.state="on";paintSync();},function(){cloud.state="error";paintSync();});
+}
+function initCloud(){
+  if(typeof claude==="undefined"||!claude.use){cloud.state="off";return paintSync();}
+  var settled=false, guard=setTimeout(function(){if(!settled){settled=true;cloud.state="off";paintSync();}},10000);
+  Promise.all([claude.use("db"),claude.use("user")]).then(function(r){
+    var db=r[0],u=r[1];
+    if(!db||!u){throw new Error("off");}
+    cloud.db=db;
+    return Promise.resolve(u.id()).then(function(id){cloud.uid=id;return Promise.resolve(u.canEdit()).catch(function(){return false});}).then(function(adm){
+      cloud.admin=!!adm;
+      return db.doc("completions/"+cloud.uid).get();
+    });
+  }).then(function(snap){
+    if(settled)return; settled=true; clearTimeout(guard);
+    if(snap&&snap.exists){
+      var d=snap.data()||{}, sc=d.scores||{};
+      Object.keys(sc).forEach(function(k){var v=sc[k]/5;if(!(progress[k]>=v))progress[k]=v;});
+      if(d.name&&!site.name)site.name=d.name;
+      if(d.property&&!site.prop)site.prop=d.property;
+      if(d.completedAt&&!site.completedAt)site.completedAt=d.completedAt;
+      save(KEY,progress);save(WKEY,site);
+    }
+    cloud.loaded=true; cloud.state="on";
+    renderNav(); paintSync();
+    var cur=(location.hash||"#home").slice(1);
+    if(cur==="record"||cur==="admin"||cur==="home"||cur==="workplace")route();
+    scheduleSync();
+  }).catch(function(){if(settled)return;settled=true;clearTimeout(guard);cloud.state="off";paintSync();});
+}
+
+/* ---------- Router and events ---------- */
+var view=document.getElementById("view");
+function route(keep){
+  var id=(location.hash||"#home").slice(1);
+  if(!V[id]&&!ROLES[id])id="home";
+  var y=window.scrollY, saved={};
+  if(keep)view.querySelectorAll("input[type=radio]:checked").forEach(function(i){saved[i.name]=i.value});
+  view.innerHTML=ROLES[id]?V.role(id):V[id]();
+  if(id==="pictograms")showPic(keep?curPic:"flame");
+  if(id==="labels")showLab(keep?curLab:"id");
+  if(ROLES[id])siteBox();
+  if(id==="admin")loadAdmin();
+  if(keep){
+    Object.keys(saved).forEach(function(n){var el=view.querySelector('input[name="'+n+'"][value="'+saved[n]+'"]');if(el)el.checked=true});
+    window.scrollTo(0,y);
+  }else window.scrollTo(0,0);
+  paintSync();
+  markNav();
+}
+window.addEventListener("hashchange",function(){route(false)});
+
+function setLang(l){
+  if(!window.CONTENT||!CONTENT[l]||l===LANG)return;
+  LANG=l;
+  try{localStorage.setItem(LKEY,l)}catch(e){}
+  applyContent(); paintStatic(); renderNav(); route(true);
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button"); if(!t)return;
+  if(t.hasAttribute("data-lang"))return setLang(t.getAttribute("data-lang"));
+  if(t.hasAttribute("data-pic"))return showPic(t.getAttribute("data-pic"));
+  if(t.hasAttribute("data-lab"))return showLab(t.getAttribute("data-lab"));
+  if(t.hasAttribute("data-s")){
+    var i=+t.getAttribute("data-d"), s=+t.getAttribute("data-s"), fb=document.getElementById("fb"+i);
+    if(s===DRILL[i][1]){fb.className="fb ok";fb.textContent=L("Correct. Section "+s+": "+SDS[s-1][0]+".","Correcto. Sección "+s+": "+SDS[s-1][0]+".");}
+    else{fb.className="fb bad";fb.textContent=L("Not quite. Section "+s+" is "+SDS[s-1][0].toLowerCase()+". Try again.","No exactamente. La sección "+s+" es «"+SDS[s-1][0].toLowerCase()+"». Inténtelo de nuevo.");}
+    return;
+  }
+  if(t.hasAttribute("data-check"))return check(t.getAttribute("data-check"));
+  if(t.hasAttribute("data-retry"))return retry(t.getAttribute("data-retry"));
+  if(t.id==="admrefresh")return loadAdmin();
+  if(t.id==="admcopy")return copyCsv();
+  if(t.id==="gen")return gen();
+  if(t.id==="copy")return copyRec();
+  if(t.id==="reset"){
+    if(t.getAttribute("data-armed")){progress={};mem={};save(KEY,progress);t.removeAttribute("data-armed");t.textContent=resetLabel();renderNav();route();}
+    else{t.setAttribute("data-armed","1");t.textContent=L("Click again to confirm","Haga clic de nuevo para confirmar");setTimeout(function(){t.removeAttribute("data-armed");t.textContent=resetLabel()},4000);}
+  }
+});
+document.addEventListener("input",function(e){
+  var f=e.target.getAttribute&&e.target.getAttribute("data-f");
+  if(f){site[f]=e.target.value;save(WKEY,site);if(f==="prop")scheduleSync();}
+  if(e.target.id==="pname"){site.name=e.target.value;save(WKEY,site);scheduleSync();}
+});
+
+function check(id){
+  var qs=QUIZ[id], form=document.getElementById("quiz-"+id), score=0, res=document.getElementById("res-"+id);
+  for(var i=0;i<qs.length;i++){
+    if(!form.querySelector('input[name="'+id+'-'+i+'"]:checked')){res.innerHTML='<p class="fb bad">'+L("Answer every question first. Question "+(i+1)+" is blank.","Responda todas las preguntas primero. La pregunta "+(i+1)+" está en blanco.")+'</p>';return;}
+  }
+  qs.forEach(function(q,i){
+    var chosen=+form.querySelector('input[name="'+id+'-'+i+'"]:checked').value;
+    var opts=form.querySelectorAll('input[name="'+id+'-'+i+'"]');
+    opts.forEach(function(o,j){
+      var l=o.closest(".opt"); l.classList.remove("right","wrong");
+      if(j===q.a)l.classList.add("right"); else if(j===chosen)l.classList.add("wrong");
+      o.disabled=true;
+    });
+    if(chosen===q.a)score++;
+    var w=document.getElementById("why-"+id+"-"+i); w.hidden=false; w.textContent=(chosen===q.a?L("Correct. ","Correcto. "):L("Not quite. ","No exactamente. "))+q.e;
+  });
+  var pct=score/qs.length;
+  if(progress[id]===undefined||pct>progress[id]){progress[id]=pct;}
+  mem[id]=progress[id]; save(KEY,progress);
+  res.innerHTML='<div class="result '+(pct>=.8?"ok":"bad")+'">'+L(score+' of '+qs.length,score+' de '+qs.length)+(pct>=.8?L(" — module passed"," — módulo aprobado"):L(" — review and try again"," — repase e intente de nuevo"))+'</div>';
+  form.querySelector("[data-retry]").hidden=false; form.querySelector("[data-check]").hidden=true;
+  renderNav(); scheduleSync();
+}
+function retry(id){
+  var form=document.getElementById("quiz-"+id);
+  form.querySelectorAll("input").forEach(function(o){o.checked=false;o.disabled=false;o.closest(".opt").classList.remove("right","wrong")});
+  form.querySelectorAll(".why").forEach(function(w){w.hidden=true});
+  document.getElementById("res-"+id).innerHTML="";
+  form.querySelector("[data-retry]").hidden=true; form.querySelector("[data-check]").hidden=false;
+}
+function gen(){
+  var name=(document.getElementById("pname").value||"").trim();
+  if(!name){document.getElementById("rec").value=L("Enter your name first.","Primero escriba su nombre.");return;}
+  var d=new Date(), ds=d.toLocaleDateString(LANG==="es"?"es-MX":"en-CA",{year:"numeric",month:"long",day:"numeric"});
+  var lines=[L("WHMIS TRAINING COMPLETION RECORD","CONSTANCIA DE FINALIZACIÓN DE LA CAPACITACIÓN WHMIS"),"",L("Name: ","Nombre: ")+name,L("Date: ","Fecha: ")+ds,"",L("Core modules passed:","Módulos básicos aprobados:")];
+  MODS.filter(function(m){return m.quiz&&!m.role}).forEach(function(m){lines.push("  - "+m.t)});
+  lines.push("",L("Area modules passed:","Módulos de área aprobados:"));
+  MODS.filter(function(m){return m.role&&passed(m.id)}).forEach(function(m){lines.push("  - "+m.t)});
+  if(site.prop)lines.push("",L("Property: ","Establecimiento: ")+site.prop);
+  lines.push("",L("Self-study record from the WHMIS Training Hub. Workplace-specific training must be confirmed by the employer.","Constancia de autoestudio del Centro de Capacitación WHMIS. El empleador debe confirmar la capacitación específica del lugar de trabajo."));
+  document.getElementById("rec").value=lines.join("\n");
+}
+function copyRec(){
+  var ta=document.getElementById("rec"), c=document.getElementById("copied");
+  if(!ta.value||ta.value===L("Enter your name first.","Primero escriba su nombre.")){c.textContent=L("Generate the record first.","Primero genere la constancia.");return;}
+  ta.select();
+  var manual=L("Press Ctrl+C or Cmd+C to copy the selected text.","Presione Ctrl+C o Cmd+C para copiar el texto seleccionado.");
+  var done=function(){c.textContent=L("Copied.","Copiado.")};
+  try{navigator.clipboard.writeText(ta.value).then(done,function(){c.textContent=manual})}
+  catch(err){c.textContent=manual}
+}
+
+/* Hide the toggle if the Spanish content failed to load, so the page still works in English */
+if(!(window.CONTENT&&CONTENT.es))document.getElementById("langsw").hidden=true;
+paintStatic(); renderNav(); route(); initCloud();
+</script>
+</body>
+</html>
