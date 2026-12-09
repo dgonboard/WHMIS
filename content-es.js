@@ -11,8 +11,7 @@ MODS: {
  maintenance:{t:"Mantenimiento",g:"Su área"},
  kitchen:{t:"Cocina",g:"Su área"},
  laundry:{t:"Lavandería",g:"Su área"},
- workplace:{t:"Mi lugar de trabajo",g:"Herramientas"},
- record:{t:"Constancia de finalización",g:"Herramientas"},
+  record:{t:"Constancia de finalización",g:"Herramientas"},
  admin:{t:"Panel de administración",g:"Herramientas"}
 },
 PIC: {
@@ -245,5 +244,4 @@ LAB: [
  ["sup","Identificador del proveedor","Quién fabricó o suministró el producto, con información de contacto."],
  ["sds","Referencia a la SDS","Un aviso para leer la SDS y ver todos los detalles."]
 ],
-FIELDS: [["prop","Nombre del establecimiento"],["eye","Ubicación de los lavaojos y las duchas"],["sds","Dónde se guardan las SDS"],["store","Áreas de almacenamiento de productos químicos"],["spill","Ubicación de los kits para derrames"],["sup","Supervisor y contacto de emergencia"],["jhsc","Contacto del representante o comité de salud y seguridad"]]
 };

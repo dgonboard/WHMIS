@@ -11,8 +11,7 @@ MODS: {
  maintenance:{t:"Maintenance",g:"Your area"},
  kitchen:{t:"Kitchen",g:"Your area"},
  laundry:{t:"Laundry",g:"Your area"},
- workplace:{t:"My workplace",g:"Tools"},
- record:{t:"Completion record",g:"Tools"},
+  record:{t:"Completion record",g:"Tools"},
  admin:{t:"Admin dashboard",g:"Tools"}
 },
 PIC: {
@@ -245,5 +244,4 @@ LAB: [
  ["sup","Supplier identifier","Who made or supplied the product, with contact information."],
  ["sds","SDS reference","A prompt to read the SDS for full details."]
 ],
-FIELDS: [["prop","Property name"],["eye","Eyewash and shower locations"],["sds","Where the SDSs are kept"],["store","Chemical storage areas"],["spill","Spill kit locations"],["sup","Supervisor and emergency contact"],["jhsc","Health and safety representative or committee contact"]]
 };

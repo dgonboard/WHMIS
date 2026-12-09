@@ -205,7 +205,7 @@ textarea{min-height:170px;max-width:680px!important}
 var LKEY="whmis_hub_lang", LANG="en";
 try{var savedLang=localStorage.getItem(LKEY); if(savedLang&&window.CONTENT&&CONTENT[savedLang])LANG=savedLang;}catch(e){}
 function L(en,es){return LANG==="es"?es:en}
-var PIC,PICORDER=["flame","oxid","bomb","corr","gas","skull","excl","health","bio"],QUIZ,ROLES,SDS,DRILL,TILE,LAB,FIELDS;
+var PIC,PICORDER=["flame","oxid","bomb","corr","gas","skull","excl","health","bio"],QUIZ,ROLES,SDS,DRILL,TILE,LAB;
 
 /* ---------- Pictograms (simplified drawings of the WHMIS symbols) ---------- */
 var DIAMOND='<polygon points="50,4 96,50 50,96 4,50" fill="#fff" stroke="#e03131" stroke-width="7"/>';
@@ -237,18 +237,18 @@ var MODS=[
  {id:"maintenance",n:"M",quiz:true,role:true},
  {id:"kitchen",n:"K",quiz:true,role:true},
  {id:"laundry",n:"L",quiz:true,role:true},
- {id:"workplace",n:"•"},
  {id:"record",n:"•"},
  {id:"admin",n:"•",admin:true}
 ];
 function applyContent(){
   var c=CONTENT[LANG];
-  PIC=c.PIC; QUIZ=c.QUIZ; ROLES=c.ROLES; SDS=c.SDS; DRILL=c.DRILL; TILE=c.TILE; LAB=c.LAB; FIELDS=c.FIELDS;
+  PIC=c.PIC; QUIZ=c.QUIZ; ROLES=c.ROLES; SDS=c.SDS; DRILL=c.DRILL; TILE=c.TILE; LAB=c.LAB;
   MODS.forEach(function(m){m.t=c.MODS[m.id].t; m.g=c.MODS[m.id].g;});
 }
 function enTitle(id){return CONTENT.en.MODS[id].t}   /* stored/synced values stay in English whatever the display language */
 applyContent();
 
+var PROPERTY="Comfort Inn & Suites Bradford";
 var KEY="whmis_hub_v1", WKEY="whmis_hub_site_v1";
 function load(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return {}}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -359,7 +359,7 @@ V.labels=function(){
   var h=head(mod(3),MODS[2].t,L("The label is the first thing you see. Read it before you use a product, and read it again when something changes.","La etiqueta es lo primero que usted ve. Léala antes de usar un producto y vuelva a leerla cuando algo cambie."));
   h+='<h2>'+L("Supplier label","Etiqueta del proveedor")+'</h2><p>'+L("This is a made-up product for training. Select a part of the legend to highlight it.","Este es un producto inventado para la capacitación. Seleccione una parte de la leyenda para resaltarla. Las etiquetas reales en Canadá están en inglés y en francés, por eso la muestra se deja en inglés; abajo encontrará su traducción.")+'</p><div class="labelwrap"><div class="lab" id="lab" lang="en"><div data-part="id" class="name">SPARKLE-ROOM BOWL ACID CLEANER</div><div data-part="pic" class="row">'+pic("corr",56)+pic("excl",56)+'</div><div data-part="sig" class="sig">DANGER</div><div data-part="haz"><b>Causes severe skin burns and eye damage.</b> May be corrosive to metals. Harmful if swallowed.</div><div data-part="pre"><b>Wear protective gloves, eye protection and face protection.</b> IF IN EYES: Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing. Immediately call a poison centre or doctor.</div><div data-part="sup">Made by Example Cleaning Products Ltd., Anytown, ON. Tel. 555-0100</div><div data-part="sds">See the safety data sheet for more information.</div></div><div class="legend" id="legend">'+LAB.map(function(l,i){return '<button type="button" data-lab="'+l[0]+'" aria-pressed="'+(i===0)+'"><b>'+l[1]+'</b><span>'+l[2]+'</span></button>'}).join("")+'</div></div>';
   if(LANG==="es")h+='<details><summary>Ver la traducción de la etiqueta al español</summary><div class="body"><p><b>SPARKLE-ROOM BOWL ACID CLEANER</b> (limpiador ácido para inodoros)</p><p><b>PELIGRO</b></p><p><b>Causa quemaduras graves en la piel y lesiones oculares graves.</b> Puede ser corrosivo para los metales. Nocivo en caso de ingestión.</p><p><b>Use guantes de protección, protección para los ojos y protección para la cara.</b> EN CASO DE CONTACTO CON LOS OJOS: Enjuague con cuidado con agua durante varios minutos. Quite los lentes de contacto, si los lleva y es fácil hacerlo. Continúe enjuagando. Llame de inmediato a un centro de toxicología o a un médico.</p><p>Fabricado por Example Cleaning Products Ltd., Anytown, ON. Tel. 555-0100</p><p>Consulte la hoja de datos de seguridad para obtener más información.</p></div></details>';
-  h+='<h2>'+L("Workplace label","Etiqueta del lugar de trabajo")+'</h2><p>'+L("If you move product into another container and will not use it right away, that container needs a workplace label. A workplace label shows:","Si traslada un producto a otro envase y no lo va a usar de inmediato, ese envase necesita una etiqueta del lugar de trabajo. Esta etiqueta muestra:")+'</p><ul><li>'+L("the product identifier (match the name on the SDS)","el identificador del producto (igual al nombre de la SDS)")+'</li><li>'+L("safe handling information (PPE, dilution, precautions)","información de manejo seguro (EPP, dilución, precauciones)")+'</li><li>'+L("that an SDS is available, and where","que hay una SDS disponible y dónde está")+'</li></ul><div class="wl">'+L("<b>BOWL CLEANER, diluted 1:10</b><br>Wear gloves and splash goggles. Do not mix with bleach.<br>SDS: housekeeping binder, supply room","<b>BOWL CLEANER, diluido 1:10</b><br>Use guantes y gafas contra salpicaduras. No mezclar con cloro.<br>SDS: carpeta de housekeeping, bodega de suministros")+'</div>';
+  h+='<h2>'+L("Workplace label","Etiqueta del lugar de trabajo")+'</h2><p>'+L("If you move product into another container and will not use it right away, that container needs a workplace label. A workplace label shows:","Si traslada un producto a otro envase y no lo va a usar de inmediato, ese envase necesita una etiqueta del lugar de trabajo. Esta etiqueta muestra:")+'</p><ul><li>'+L("the product identifier (match the name on the SDS)","el identificador del producto (igual al nombre de la SDS)")+'</li><li>'+L("safe handling information (PPE, dilution, precautions)","información de manejo seguro (EPP, dilución, precauciones)")+'</li><li>'+L("that an SDS is available, and where","que hay una SDS disponible y dónde está")+'</li></ul><div class="wl">'+L("<b>BOWL CLEANER, diluted 1:10</b><br>Wear gloves and splash goggles. Do not mix with bleach.<br>SDS: binder in the office area","<b>BOWL CLEANER, diluido 1:10</b><br>Use guantes y gafas contra salpicaduras. No mezclar con cloro.<br>SDS: carpeta en el área de la oficina")+'</div>';
   h+='<div class="callout bad">'+L("<b>Do not.</b> Reuse a food or drink container for chemicals. Use a container with a damaged or missing label. Write a nickname on the bottle instead of the product name.","<b>No haga esto.</b> No reutilice un envase de comida o bebida para productos químicos. No use un envase con la etiqueta dañada o ausente. No escriba un apodo en la botella en lugar del nombre del producto.")+'</div>';
   h+='<p>'+L('Check your employer\'s procedure for decanting. Some quick jobs where you pour a product and use it right away within the same shift may not need a workplace label, but never rely on memory if anyone else could pick up the container.','Consulte el procedimiento de su empleador para trasvasar productos. Algunas tareas rápidas en las que vierte un producto y lo usa de inmediato dentro del mismo turno pueden no requerir una etiqueta del lugar de trabajo, pero nunca confíe en la memoria si otra persona pudiera tomar el envase.')+'</p>';
   return h+quizHTML("labels")+nextLink("labels");
@@ -372,7 +372,7 @@ function showLab(k){
 
 V.sds=function(){
   var h=head(mod(4),MODS[3].t,L("The SDS is the full story on a product. Every hazardous product at work must have one that you can reach quickly, without asking for permission.","La SDS cuenta toda la historia de un producto. Todo producto peligroso en el trabajo debe tener una a la que usted pueda llegar rápidamente, sin pedir permiso."));
-  h+='<div class="callout ok">'+L("<b>Where is it?</b> Your employer must keep SDSs accessible. See the My workplace page to record where yours are kept (binder, tablet, or app).","<b>¿Dónde está?</b> Su empleador debe mantener las SDS accesibles. Vaya a la página Mi lugar de trabajo para anotar dónde se guardan las suyas (carpeta, tableta o aplicación).")+'</div>';
+  h+='<div class="callout ok">'+L("<b>Where is it?</b> Your employer must keep SDSs accessible. At Comfort Inn & Suites Bradford, the SDSs are in a binder in the office area, and every employee can access it.","<b>¿Dónde está?</b> Su empleador debe mantener las SDS accesibles. En Comfort Inn & Suites Bradford, las SDS están en una carpeta en el área de la oficina y todos los empleados pueden acceder a ella.")+'</div>';
   h+='<h2>'+L("The 16 sections","Las 16 secciones")+'</h2>'+SDS.map(function(s,i){return '<details><summary><span class="sdsnum">'+(i+1)+'</span>'+s[0]+'</summary><div class="body"><p>'+s[1]+'</p><p><b>'+L("Use it when:","Úsela cuando:")+'</b> '+s[2]+'</p></div></details>'}).join("");
   h+='<h2>'+L("Find it fast","Encuéntrelo rápido")+'</h2><p>'+L("For each question, pick the section number that has the answer.","En cada pregunta, elija el número de sección que contiene la respuesta.")+'</p><div id="drill">'+DRILL.map(function(d,i){return '<div class="drill card" data-d="'+i+'"><div class="drillq">'+(i+1)+'. '+d[0]+'</div><div class="numrow">'+SDS.map(function(s,j){return '<button type="button" data-d="'+i+'" data-s="'+(j+1)+'" aria-label="'+L("Section ","Sección ")+(j+1)+', '+s[0]+'">'+(j+1)+'</button>'}).join("")+'</div><div class="fb" id="fb'+i+'" aria-live="polite"></div></div>'}).join("")+'</div>';
   return h+quizHTML("sds")+nextLink("sds");
@@ -413,22 +413,8 @@ V.role=function(id){
   h+='<h2>'+L("Safe-work rules","Reglas de trabajo seguro")+'</h2><ol>'+r.rules.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ol>';
   h+='<h2>'+L("Never mix or store together","Nunca mezcle ni almacene juntos")+'</h2><div class="nevermix">'+r.never.map(function(n){return '<div class="nm"><div class="x">'+n[0]+'</div>'+n[1]+'</div>'}).join("")+'</div>';
   h+='<h2>'+L("What would you do?","¿Qué haría usted?")+'</h2>'+r.scen.map(function(s){return '<details><summary>'+s[0]+'</summary><div class="body"><p>'+s[1]+'</p></div></details>'}).join("");
-  h+='<div id="mysite"></div>';
   return h+quizHTML(id)+nextLink(id);
 };
-
-V.workplace=function(){
-  var h=head(TOOLS(),CONTENT[LANG].MODS.workplace.t,L("WHMIS training must cover your own workplace too. Fill in these details with your supervisor. They are saved in this browser and appear at the bottom of each area module.","La capacitación WHMIS también debe cubrir su propio lugar de trabajo. Complete estos datos con su supervisor. Se guardan en este navegador y aparecen al final de cada módulo de área."));
-  FIELDS.forEach(function(f){h+='<div class="field"><label for="f-'+f[0]+'">'+f[1]+'</label><input id="f-'+f[0]+'" data-f="'+f[0]+'" type="text" value="'+esc(site[f[0]]||"")+'"></div>';});
-  h+='<p class="foot">'+L("Nothing here is sent anywhere. Clearing your browser data removes it.","Nada de esto se envía a ningún lado. Si borra los datos de su navegador, se eliminan.")+'</p>';
-  return h;
-};
-function siteBox(){
-  var el=document.getElementById("mysite"); if(!el)return;
-  var any=FIELDS.some(function(f){return site[f[0]]});
-  if(!any){el.innerHTML='<div class="callout">'+L('<b>Your property.</b> Add the eyewash, SDS and spill kit locations on the <a href="#workplace">My workplace</a> page so they show here.','<b>Su establecimiento.</b> Agregue las ubicaciones del lavaojos, las SDS y el kit para derrames en la página <a href="#workplace">Mi lugar de trabajo</a> para que aparezcan aquí.')+'</div>';return;}
-  el.innerHTML='<h2>'+L("At ","En ")+esc(site.prop||L("your property","su establecimiento"))+'</h2><div class="card"><ul>'+FIELDS.filter(function(f){return f[0]!=="prop"&&site[f[0]]}).map(function(f){return '<li><b>'+f[1]+':</b> '+esc(site[f[0]])+'</li>'}).join("")+'</ul></div>';
-}
 
 V.record=function(){
   var core=MODS.filter(function(m){return m.quiz&&!m.role}), roles=MODS.filter(function(m){return m.role});
@@ -503,7 +489,7 @@ function syncNow(){
   var areas=MODS.filter(function(m){return m.role&&passed(m.id)}).map(function(m){return enTitle(m.id)});
   var finished=coreOk&&areas.length>0;
   if(finished&&!site.completedAt){site.completedAt=new Date().toISOString();save(WKEY,site);}
-  var payload={name:(site.name||"").trim(),property:(site.prop||"").trim(),scores:scores,areas:areas,updatedAt:new Date().toISOString()};
+  var payload={name:(site.name||"").trim(),property:PROPERTY,scores:scores,areas:areas,updatedAt:new Date().toISOString()};
   if(finished&&site.completedAt)payload.completedAt=site.completedAt;
   var key=JSON.stringify([payload.name,payload.property,scores,payload.completedAt||""]);
   if(key===lastSent)return;
@@ -526,14 +512,13 @@ function initCloud(){
       var d=snap.data()||{}, sc=d.scores||{};
       Object.keys(sc).forEach(function(k){var v=sc[k]/5;if(!(progress[k]>=v))progress[k]=v;});
       if(d.name&&!site.name)site.name=d.name;
-      if(d.property&&!site.prop)site.prop=d.property;
       if(d.completedAt&&!site.completedAt)site.completedAt=d.completedAt;
       save(KEY,progress);save(WKEY,site);
     }
     cloud.loaded=true; cloud.state="on";
     renderNav(); paintSync();
     var cur=(location.hash||"#home").slice(1);
-    if(cur==="record"||cur==="admin"||cur==="home"||cur==="workplace")route();
+    if(cur==="record"||cur==="admin"||cur==="home")route();
     scheduleSync();
   }).catch(function(){if(settled)return;settled=true;clearTimeout(guard);cloud.state="off";paintSync();});
 }
@@ -548,7 +533,6 @@ function route(keep){
   view.innerHTML=ROLES[id]?V.role(id):V[id]();
   if(id==="pictograms")showPic(keep?curPic:"flame");
   if(id==="labels")showLab(keep?curLab:"id");
-  if(ROLES[id])siteBox();
   if(id==="admin")loadAdmin();
   if(keep){
     Object.keys(saved).forEach(function(n){var el=view.querySelector('input[name="'+n+'"][value="'+saved[n]+'"]');if(el)el.checked=true});
@@ -589,8 +573,6 @@ document.addEventListener("click",function(e){
   }
 });
 document.addEventListener("input",function(e){
-  var f=e.target.getAttribute&&e.target.getAttribute("data-f");
-  if(f){site[f]=e.target.value;save(WKEY,site);if(f==="prop")scheduleSync();}
   if(e.target.id==="pname"){site.name=e.target.value;save(WKEY,site);scheduleSync();}
 });
 
@@ -632,7 +614,7 @@ function gen(){
   MODS.filter(function(m){return m.quiz&&!m.role}).forEach(function(m){lines.push("  - "+m.t)});
   lines.push("",L("Area modules passed:","Módulos de área aprobados:"));
   MODS.filter(function(m){return m.role&&passed(m.id)}).forEach(function(m){lines.push("  - "+m.t)});
-  if(site.prop)lines.push("",L("Property: ","Establecimiento: ")+site.prop);
+  lines.push("",L("Property: ","Establecimiento: ")+PROPERTY);
   lines.push("",L("Self-study record from the WHMIS Training Hub. Workplace-specific training must be confirmed by the employer.","Constancia de autoestudio del Centro de Capacitación WHMIS. El empleador debe confirmar la capacitación específica del lugar de trabajo."));
   document.getElementById("rec").value=lines.join("\n");
   if(hrOn())submitRecord(name);
@@ -646,19 +628,20 @@ function submitRecord(name){
   var scores={}; MODS.forEach(function(m){if(m.quiz&&progress[m.id]!==undefined)scores[m.id]=[Math.round(progress[m.id]*QUIZ[m.id].length),QUIZ[m.id].length]});
   var areas=MODS.filter(function(m){return m.role&&passed(m.id)}).map(function(m){return enTitle(m.id)});
   var cb="whmisCb"+Date.now(), s=document.createElement("script"), finished=false, timer;
-  function fin(ok){
+  function fin(ok,why){
     if(finished)return; finished=true; clearTimeout(timer);
     try{delete window[cb]}catch(e){window[cb]=undefined}
     if(s.parentNode)s.parentNode.removeChild(s);
     st.className=ok?"fb ok":"fb bad";
     st.textContent=ok?L("Sent to HR. Thank you.","Enviado a Recursos Humanos. Gracias.")
       :L("Could not send to HR. Check your connection and press Generate record again, or copy the record below and give it to your supervisor.","No se pudo enviar a Recursos Humanos. Revise su conexión y presione Generar constancia de nuevo, o copie la constancia de abajo y entréguela a su supervisor.");
+    if(!ok&&why)st.textContent+=" ["+why+"]";
   }
-  window[cb]=function(r){fin(!!(r&&r.ok))};
-  s.onerror=function(){fin(false)};
-  timer=setTimeout(function(){fin(false)},25000);
+  window[cb]=function(r){fin(!!(r&&r.ok),r&&!r.ok?String(r.error||"error"):"")};
+  s.onerror=function(){fin(false,"script did not load")};
+  timer=setTimeout(function(){fin(false,"no response")},25000);
   st.className="fb"; st.textContent=L("Sending to HR…","Enviando a Recursos Humanos…");
-  var q=[["cb",cb],["secret",CFG.secret||""],["name",name],["property",site.prop||""],["lang",LANG],["areas",areas.join("|")],["scores",JSON.stringify(scores)]]
+  var q=[["cb",cb],["secret",CFG.secret||""],["name",name],["property",PROPERTY],["lang",LANG],["areas",areas.join("|")],["scores",JSON.stringify(scores)]]
     .map(function(p){return p[0]+"="+encodeURIComponent(p[1])}).join("&");
   s.src=CFG.submitUrl+(CFG.submitUrl.indexOf("?")<0?"?":"&")+q;
   document.head.appendChild(s);
