@@ -196,6 +196,7 @@ textarea{min-height:170px;max-width:680px!important}
   <main class="main" id="view" tabindex="-1"></main>
 </div>
 
+<script src="config.js"></script>
 <script src="content-en.js"></script>
 <script src="content-es.js"></script>
 <script>
@@ -288,7 +289,8 @@ function resetLabel(){return L("Reset my progress","Restablecer mi progreso")}
 /* ---------- Shared UI pieces ---------- */
 function head(crumb,title,lede){return '<div class="crumb">'+crumb+'</div><h1>'+title+'</h1>'+(lede?'<p class="lede">'+lede+'</p>':"");}
 function quizHTML(id){
-  var h='<h2>'+L('Check your knowledge','Compruebe lo aprendido')+'</h2><p>'+L('Answer all five questions. You need 4 of 5 to pass the module.','Responda las cinco preguntas. Necesita 4 de 5 para aprobar el módulo.')+'</p><form class="card" id="quiz-'+id+'" data-quiz="'+id+'" novalidate>';
+  var n=QUIZ[id].length, need=Math.ceil(n*0.8);
+  var h='<h2>'+L('Check your knowledge','Compruebe lo aprendido')+'</h2><p>'+L('Answer all '+n+' questions. You need '+need+' of '+n+' to pass the module.','Responda las '+n+' preguntas. Necesita '+need+' de '+n+' para aprobar el módulo.')+'</p><form class="card" id="quiz-'+id+'" data-quiz="'+id+'" novalidate>';
   QUIZ[id].forEach(function(q,i){
     h+='<div class="q"><fieldset><legend>'+(i+1)+'. '+esc(q.q)+'</legend>';
     q.o.forEach(function(o,j){
@@ -298,7 +300,7 @@ function quizHTML(id){
   });
   h+='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" data-check="'+id+'">'+L('Check answers','Revisar respuestas')+'</button><button class="btn alt" type="button" data-retry="'+id+'" hidden>'+L('Try again','Intentar de nuevo')+'</button></div><div id="res-'+id+'" aria-live="polite"></div></form>';
   var prev=progress[id];
-  if(prev!==undefined)h+='<p><span class="pill '+(prev>=.8?'ok':'todo')+'">'+L('Best score: '+Math.round(prev*5)+' of 5','Mejor puntaje: '+Math.round(prev*5)+' de 5')+'</span></p>';
+  if(prev!==undefined)h+='<p><span class="pill '+(prev>=.8?'ok':'todo')+'">'+L('Best score: '+Math.round(prev*n)+' of '+n,'Mejor puntaje: '+Math.round(prev*n)+' de '+n)+'</span></p>';
   return h;
 }
 function nextLink(id){
@@ -432,12 +434,14 @@ V.record=function(){
   var core=MODS.filter(function(m){return m.quiz&&!m.role}), roles=MODS.filter(function(m){return m.role});
   var coreOk=core.every(function(m){return passed(m.id)}), roleOk=roles.filter(function(m){return passed(m.id)});
   var h=head(TOOLS(),CONTENT[LANG].MODS.record.t,L("Pass all five core modules and at least one area module, then generate a record to give to your supervisor or HR.","Apruebe los cinco módulos básicos y al menos un módulo de área; luego genere una constancia para entregarla a su supervisor o a Recursos Humanos."));
-  h+='<div class="status">'+core.concat(roles).map(function(m){var sc=Math.round((mem[m.id]!==undefined?mem[m.id]:progress[m.id])*5);return '<div><span>'+m.t+'</span><span class="pill '+(passed(m.id)?"ok":"todo")+'">'+(passed(m.id)?L("Passed "+sc+"/5","Aprobado "+sc+"/5"):L("Not yet","Aún no"))+'</span></div>'}).join("")+'</div>';
+  h+='<div class="status">'+core.concat(roles).map(function(m){var qn=QUIZ[m.id].length, sc=Math.round((mem[m.id]!==undefined?mem[m.id]:progress[m.id])*qn);return '<div><span>'+m.t+'</span><span class="pill '+(passed(m.id)?"ok":"todo")+'">'+(passed(m.id)?L("Passed "+sc+"/"+qn,"Aprobado "+sc+"/"+qn):L("Not yet","Aún no"))+'</span></div>'}).join("")+'</div>';
   var ok=coreOk&&roleOk.length>0;
   h+='<div class="field" style="margin-top:20px"><label for="pname">'+L("Your name","Su nombre")+'</label><input id="pname" type="text" autocomplete="name" value="'+esc(site.name||"")+'"></div>';
   h+='<button class="btn" type="button" id="gen"'+(ok?"":" disabled")+'>'+L("Generate record","Generar constancia")+'</button>'+(ok?"":' <span class="pill todo">'+L("Complete the modules above first","Complete primero los módulos anteriores")+'</span>');
   h+='<div class="field"><label for="rec">'+L("Record","Constancia")+'</label><textarea id="rec" readonly aria-live="polite" placeholder="'+L("Your record appears here.","Su constancia aparecerá aquí.")+'"></textarea></div><button class="btn alt" type="button" id="copy">'+L("Copy record","Copiar constancia")+'</button> <span id="copied" aria-live="polite"></span>';
-  h+='<p id="syncnote" class="callout"></p>';
+  h+=hrOn()
+    ?'<div class="callout"><b>'+L("HR copy.","Copia para Recursos Humanos.")+'</b> '+L("When you generate your record, a copy (your name, property, language and scores) is also sent to HR and saved as a PDF.","Al generar su constancia, también se envía una copia (su nombre, establecimiento, idioma y puntajes) a Recursos Humanos y se guarda como PDF.")+'<div id="sendstatus" aria-live="polite" style="margin-top:6px;font-weight:600"></div></div>'
+    :'<p id="syncnote" class="callout"></p>';
   h+='<p class="foot">'+L("This is a self-study record kept in your browser. Employers must keep their own training records. Ask your supervisor how to file it. It does not replace workplace-specific training.","Esta es una constancia de autoestudio guardada en su navegador. Los empleadores deben llevar sus propios registros de capacitación. Pregunte a su supervisor cómo archivarla. No sustituye la capacitación específica del lugar de trabajo.")+'</p>';
   return h;
 };
@@ -631,6 +635,33 @@ function gen(){
   if(site.prop)lines.push("",L("Property: ","Establecimiento: ")+site.prop);
   lines.push("",L("Self-study record from the WHMIS Training Hub. Workplace-specific training must be confirmed by the employer.","Constancia de autoestudio del Centro de Capacitación WHMIS. El empleador debe confirmar la capacitación específica del lugar de trabajo."));
   document.getElementById("rec").value=lines.join("\n");
+  if(hrOn())submitRecord(name);
+}
+
+/* ---------- Send the record to HR (Google Apps Script web app saves a PDF to Drive) ---------- */
+var CFG=window.WHMIS_CONFIG||{};
+function hrOn(){return !!CFG.submitUrl}
+function submitRecord(name){
+  var st=document.getElementById("sendstatus"); if(!st)return;
+  var scores={}; MODS.forEach(function(m){if(m.quiz&&progress[m.id]!==undefined)scores[m.id]=[Math.round(progress[m.id]*QUIZ[m.id].length),QUIZ[m.id].length]});
+  var areas=MODS.filter(function(m){return m.role&&passed(m.id)}).map(function(m){return enTitle(m.id)});
+  var cb="whmisCb"+Date.now(), s=document.createElement("script"), finished=false, timer;
+  function fin(ok){
+    if(finished)return; finished=true; clearTimeout(timer);
+    try{delete window[cb]}catch(e){window[cb]=undefined}
+    if(s.parentNode)s.parentNode.removeChild(s);
+    st.className=ok?"fb ok":"fb bad";
+    st.textContent=ok?L("Sent to HR. Thank you.","Enviado a Recursos Humanos. Gracias.")
+      :L("Could not send to HR. Check your connection and press Generate record again, or copy the record below and give it to your supervisor.","No se pudo enviar a Recursos Humanos. Revise su conexión y presione Generar constancia de nuevo, o copie la constancia de abajo y entréguela a su supervisor.");
+  }
+  window[cb]=function(r){fin(!!(r&&r.ok))};
+  s.onerror=function(){fin(false)};
+  timer=setTimeout(function(){fin(false)},25000);
+  st.className="fb"; st.textContent=L("Sending to HR…","Enviando a Recursos Humanos…");
+  var q=[["cb",cb],["secret",CFG.secret||""],["name",name],["property",site.prop||""],["lang",LANG],["areas",areas.join("|")],["scores",JSON.stringify(scores)]]
+    .map(function(p){return p[0]+"="+encodeURIComponent(p[1])}).join("&");
+  s.src=CFG.submitUrl+(CFG.submitUrl.indexOf("?")<0?"?":"&")+q;
+  document.head.appendChild(s);
 }
 function copyRec(){
   var ta=document.getElementById("rec"), c=document.getElementById("copied");
